@@ -1,0 +1,27 @@
+# macOS
+.DS_Store
+._*
+
+# Swift Package Manager & Xcode build artifacts
+.build/
+.swiftpm/
+build/
+dist/
+DerivedData/
+*.app/
+*.dmg
+*.pkg
+*.ipa
+*.dSYM/
+*.dSYM.zip
+*.xcuserstate
+xcuserdata/
+*.moved-aside
+
+# Secrets & environment
+.env
+.env.*
+*.pem
+*.key
+*.p12
+*.mobileprovision

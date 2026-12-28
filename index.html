@@ -1,0 +1,1103 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>VolskiMetro — Карта версий VolskiHub</title>
+<style>
+  :root {
+    --ui-scale: 1.15;
+    --bg: #f5f5f7;
+    --surface: rgba(255, 255, 255, 0.84);
+    --surface-solid: #ffffff;
+    --border: rgba(0, 0, 0, 0.09);
+    --text: #111318;
+    --muted: #6b7280;
+    --accent: #007aff;
+    --accent-fg: #ffffff;
+    --main-line: #10b981;
+    --ios-line: #f59e0b;
+    --sync-line: #8b5cf6;
+    --danger: #ef4444;
+    --warn: #f59e0b;
+    --shadow: 0 18px 48px -12px rgba(0, 0, 0, 0.16), 0 2px 10px rgba(0,0,0,0.06);
+    --grid-dot: rgba(0, 0, 0, 0.07);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0c0e12;
+      --surface: rgba(24, 27, 34, 0.82);
+      --surface-solid: #181b22;
+      --border: rgba(255, 255, 255, 0.10);
+      --text: #f3f4f6;
+      --muted: #9ca3af;
+      --accent: #38bdf8;
+      --accent-fg: #091017;
+      --main-line: #34d399;
+      --ios-line: #fbbf24;
+      --sync-line: #a78bfa;
+      --danger: #f87171;
+      --warn: #fbbf24;
+      --shadow: 0 22px 54px -12px rgba(0, 0, 0, 0.65), 0 0 0 1px rgba(255,255,255,0.06);
+      --grid-dot: rgba(255, 255, 255, 0.07);
+    }
+  }
+  body.theme-light {
+    --bg: #f5f5f7; --surface: rgba(255,255,255,0.86); --surface-solid: #ffffff;
+    --border: rgba(0,0,0,0.09); --text: #111318; --muted: #6b7280;
+    --accent: #007aff; --accent-fg: #ffffff; --main-line: #10b981;
+    --ios-line: #f59e0b; --sync-line: #8b5cf6; --danger: #ef4444; --warn: #f59e0b;
+    --shadow: 0 18px 48px -12px rgba(0,0,0,0.16); --grid-dot: rgba(0,0,0,0.07);
+  }
+  body.theme-dark {
+    --bg: #0c0e12; --surface: rgba(24,27,34,0.84); --surface-solid: #181b22;
+    --border: rgba(255,255,255,0.10); --text: #f3f4f6; --muted: #9ca3af;
+    --accent: #38bdf8; --accent-fg: #091017; --main-line: #34d399;
+    --ios-line: #fbbf24; --sync-line: #a78bfa; --danger: #f87171; --warn: #fbbf24;
+    --shadow: 0 22px 54px -12px rgba(0,0,0,0.65); --grid-dot: rgba(255,255,255,0.07);
+  }
+
+  * { box-sizing: border-box; -webkit-user-select: none; user-select: none; }
+  html, body {
+    margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden;
+    background: var(--bg); color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", system-ui, sans-serif;
+    font-size: calc(14px * var(--ui-scale)); -webkit-font-smoothing: antialiased;
+  }
+
+  /* Subtle dotted architectural background */
+  #viewport {
+    position: fixed; inset: 0; overflow: hidden; cursor: grab;
+    background-image: radial-gradient(var(--grid-dot) 1.25px, transparent 1.25px);
+    background-size: 28px 28px;
+  }
+  #viewport.dragging { cursor: grabbing; }
+
+  #stage {
+    position: absolute; left: 0; top: 0;
+    transform-origin: 0 0;
+    will-change: transform;
+  }
+
+  /* Glass HUD */
+  .glass {
+    background: var(--surface);
+    backdrop-filter: blur(22px) saturate(160%);
+    -webkit-backdrop-filter: blur(22px) saturate(160%);
+    border: 1px solid var(--border);
+    box-shadow: var(--shadow);
+  }
+
+  /* Top Floating Bar (clears macOS traffic lights on left; empty top zone drags window) */
+  #topBar {
+    position: fixed; top: 0; left: 78px; right: 0; height: 58px; z-index: 30;
+    padding: 12px 16px 6px 8px;
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    pointer-events: auto;
+    cursor: default;
+  }
+  .hud-pill {
+    pointer-events: auto;
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 6px 10px; border-radius: 14px;
+  }
+
+  .btn {
+    border: 1px solid transparent; background: transparent; color: var(--muted);
+    padding: 6px 11px; border-radius: 9px; font-size: calc(12.5px * var(--ui-scale)); font-weight: 500;
+    cursor: pointer; transition: all 140ms ease; white-space: nowrap;
+    display: inline-flex; align-items: center; gap: 5px;
+  }
+  .btn:hover { color: var(--text); background: var(--border); }
+  .btn.active { background: var(--accent); color: var(--accent-fg); font-weight: 600; }
+
+  .sep { width: 1px; height: 18px; background: var(--border); margin: 0 2px; }
+
+  /* Bottom Floating Controls */
+  #bottomLeft {
+    position: fixed; bottom: 16px; left: 16px; z-index: 30;
+    display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+  }
+  #bottomRight {
+    position: fixed; bottom: 16px; right: 16px; z-index: 30;
+    display: flex; align-items: center; gap: 6px;
+  }
+
+  /* Pricing Settings Popover */
+  #pricingPop {
+    position: fixed; top: 68px; right: 16px; z-index: 40;
+    width: 370px; max-width: calc(100vw - 32px); max-height: calc(100vh - 96px); overflow-y: auto;
+    border-radius: 16px; padding: 16px;
+    display: none;
+  }
+  #pricingPop.open { display: block; }
+
+  /* Summary / AI Compare Drawer */
+  #summaryPop {
+    position: fixed; bottom: 72px; left: 16px; z-index: 35;
+    width: 470px; max-width: calc(100vw - 32px); max-height: calc(100vh - 148px); overflow-y: auto;
+    border-radius: 16px; padding: 16px; display: none;
+  }
+  #summaryPop.open { display: block; }
+
+  .ai-row {
+    padding: 7px 9px; border-radius: 10px; cursor: pointer;
+    border: 1px solid transparent; transition: all 140ms ease;
+  }
+  .ai-row:hover { background: var(--border); }
+  .ai-row.active { border-color: var(--accent); background: rgba(56, 189, 248, 0.08); }
+  .bar-track { height: 6px; border-radius: 999px; background: var(--border); overflow: hidden; margin-top: 5px; }
+  .bar-fill { height: 100%; border-radius: 999px; transition: width 260ms ease; }
+  .cheap-hint {
+    margin-top: 8px; padding: 7px 10px; border-radius: 10px;
+    background: rgba(16, 185, 129, 0.12); border: 1px solid rgba(16, 185, 129, 0.25);
+    font-size: calc(12px * var(--ui-scale)); line-height: 1.4;
+  }
+
+  /* Hover Tooltip (Station OR Segment) */
+  #tooltip {
+    position: fixed; z-index: 50; pointer-events: none;
+    width: 390px; max-width: calc(100vw - 24px);
+    border-radius: 16px; padding: 16px;
+    opacity: 0; transform: translateY(6px) scale(0.97);
+    transition: opacity 140ms ease, transform 160ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  #tooltip.visible { opacity: 1; transform: translateY(0) scale(1); }
+
+  /* Pinned Station / A↔B Card */
+  #pinnedCard {
+    position: fixed; bottom: 72px; right: 16px; z-index: 38;
+    width: 420px; max-width: calc(100vw - 32px);
+    border-radius: 16px; padding: 16px; display: none;
+  }
+  #pinnedCard.open { display: block; }
+
+  /* SVG Interactions */
+  .seg-hit { cursor: pointer; }
+  .seg-vis { transition: stroke-width 150ms ease, filter 150ms ease, opacity 180ms ease; }
+  .seg-group:hover .seg-vis {
+    stroke-width: 9px !important;
+    filter: drop-shadow(0 0 8px currentColor);
+  }
+
+  .st-group { cursor: pointer; }
+  .st-core {
+    transform-box: fill-box; transform-origin: center;
+    transition: transform 190ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .st-group:hover .st-core, .st-group.selected .st-core { transform: scale(1.45); }
+  .st-halo {
+    transform-box: fill-box; transform-origin: center;
+    opacity: 0; transition: opacity 180ms ease, transform 200ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .st-group:hover .st-halo, .st-group.selected .st-halo { opacity: 0.25; transform: scale(1.7); }
+
+  .st-label {
+    transform-box: fill-box; transform-origin: center;
+    transition: transform 220ms ease, opacity 160ms ease;
+    pointer-events: none;
+  }
+
+  @keyframes pulseRing {
+    0% { transform: scale(1); opacity: 0.6; }
+    75% { transform: scale(2.2); opacity: 0; }
+    100% { transform: scale(2.2); opacity: 0; }
+  }
+  .head-pulse {
+    transform-box: fill-box; transform-origin: center;
+    animation: pulseRing 2.3s ease-out infinite;
+  }
+
+  .mono { font-variant-numeric: tabular-nums; }
+  .badge {
+    display: inline-flex; align-items: center; gap: 4px;
+    padding: 3px 9px; border-radius: 999px; font-size: calc(12px * var(--ui-scale)); font-weight: 700;
+  }
+  input[type="number"], select {
+    background: var(--bg); color: var(--text); border: 1px solid var(--border);
+    border-radius: 8px; padding: 6px 9px; font-size: calc(13px * var(--ui-scale)); outline: none;
+  }
+  input[type="range"] { accent-color: var(--accent); cursor: pointer; }
+  .row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .muted { color: var(--muted); }
+  .title-sm { font-size: calc(11.5px * var(--ui-scale)); font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); }
+  .file-chip {
+    display: inline-block; padding: 3px 8px; border-radius: 6px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: calc(11.5px * var(--ui-scale));
+    background: var(--border); color: var(--text);
+  }
+</style>
+</head>
+<body>
+
+<!-- Infinite Pan / Zoom / Rotate Viewport -->
+<div id="viewport">
+  <div id="stage">
+    <svg id="metroSvg"></svg>
+  </div>
+</div>
+
+<!-- Top Minimal Floating Toolbar -->
+<div id="topBar">
+  <!-- Left: Brand + Scale -->
+  <div class="hud-pill glass">
+    <span id="brandDrag" title="Потяните, чтобы переместить окно" style="display:inline-flex;align-items:center;gap:6px;padding:2px 6px;font-weight:700;font-size:13px;cursor:grab;">
+      <span style="width:9px;height:9px;border-radius:50%;background:var(--main-line);display:inline-block;"></span>
+      VolskiHub
+    </span>
+    <span class="sep"></span>
+    <button class="btn active" data-scale="cost">По цене</button>
+    <button class="btn" data-scale="tokens">Токены</button>
+    <button class="btn" data-scale="time">Время</button>
+    <button class="btn" data-scale="even">Ровно</button>
+  </div>
+
+  <!-- Right: Subscription / Alternative Switcher + Compare -->
+  <div class="hud-pill glass">
+    <button id="pricingBtn" class="btn" style="color:var(--text);font-weight:600;"></button>
+    <span class="sep"></span>
+    <button id="compareBtn" class="btn">⇄ A ↔ B</button>
+    <button id="themeBtn" class="btn" title="Сменить тему">◐</button>
+  </div>
+</div>
+
+<!-- Bottom Left: Legend + Summary Button -->
+<div id="bottomLeft">
+  <div class="hud-pill glass" style="gap:12px;padding:7px 13px;font-size:calc(12.5px * var(--ui-scale));">
+    <span style="display:inline-flex;align-items:center;gap:6px;"><span style="width:16px;height:3.5px;border-radius:2px;background:var(--main-line);"></span>macOS</span>
+    <span style="display:inline-flex;align-items:center;gap:6px;"><span style="width:16px;height:3.5px;border-radius:2px;background:var(--ios-line);"></span>iOS тупик</span>
+    <span style="display:inline-flex;align-items:center;gap:6px;"><span style="width:16px;height:3.5px;border-radius:2px;background:var(--sync-line);"></span>Битрикс</span>
+    <span class="sep"></span>
+    <span class="muted" style="display:inline-flex;align-items:center;gap:6px;" title="Сплошная — новый релиз, пунктир — отладка или тупик">
+      <svg width="22" height="6"><line x1="0" y1="3" x2="22" y2="3" stroke="currentColor" stroke-width="2.5"/></svg>релиз
+      <svg width="22" height="6"><line x1="0" y1="3" x2="22" y2="3" stroke="currentColor" stroke-width="2.5" stroke-dasharray="5 4"/></svg>отладка
+    </span>
+    <span class="sep"></span>
+    <button id="summaryBtn" class="btn" style="padding:3px 9px;color:var(--text);font-weight:600;">Итоги и ИИ</button>
+  </div>
+</div>
+
+<!-- Bottom Right: Font Size + Rotation & Zoom Controls -->
+<div id="bottomRight">
+  <div class="hud-pill glass">
+    <button id="fontDownBtn" class="btn" title="Уменьшить шрифт">A−</button>
+    <button id="fontUpBtn" class="btn" title="Увеличить шрифт">A+</button>
+    <span class="sep"></span>
+    <button id="rotLeftBtn" class="btn" title="Повернуть влево (-15°)">↺</button>
+    <button id="rot90Btn" class="btn mono" title="Горизонтально / Вертикально (0° / 90°)">0°</button>
+    <button id="rotRightBtn" class="btn" title="Повернуть вправо (+15°)">↻</button>
+    <span class="sep"></span>
+    <button id="zoomOutBtn" class="btn" title="Уменьшить (−)">−</button>
+    <span id="zoomLabel" class="mono muted" style="font-size:calc(12px * var(--ui-scale));min-width:44px;text-align:center;">100%</span>
+    <button id="zoomInBtn" class="btn" title="Увеличить (+)">+</button>
+    <span class="sep"></span>
+    <button id="fitBtn" class="btn" title="Вписать карту в экран (0)">Вписать</button>
+  </div>
+</div>
+
+<!-- Pricing & Slash Alternative Popover -->
+<div id="pricingPop" class="glass">
+  <div class="row" style="margin-bottom:10px;">
+    <span style="font-weight:700;font-size:13px;">Расчёт стоимости (через «/»)</span>
+    <button id="closePricing" class="btn" style="padding:2px 6px;">✕</button>
+  </div>
+
+  <div style="margin-bottom:10px;">
+    <div class="title-sm" style="margin-bottom:6px;">Твоя подписка (в месяц)</div>
+    <div style="display:flex;gap:5px;flex-wrap:wrap;margin-bottom:6px;">
+      <button class="btn sub-preset" data-sub="20">€20 Pro</button>
+      <button class="btn sub-preset" data-sub="100">€100</button>
+      <button class="btn sub-preset" data-sub="250">€250 Ultra</button>
+    </div>
+    <div class="row">
+      <span class="muted" style="font-size:12px;">Своя цена (€/мес):</span>
+      <input id="subInput" type="number" min="1" max="2000" step="1" value="20" style="width:84px;text-align:right;" class="mono" />
+    </div>
+  </div>
+
+  <div style="border-top:1px solid var(--border);padding-top:10px;margin-bottom:10px;">
+    <div class="title-sm" style="margin-bottom:6px;">Что сравнивать после слэша «/»</div>
+    <div id="altButtons" style="display:flex;flex-direction:column;gap:4px;"></div>
+  </div>
+
+  <div style="font-size:11.5px;line-height:1.45;border-top:1px solid var(--border);padding-top:8px;" class="muted">
+    Тарифы API (вход / кэш / выход за 1M) взяты из официальных прайсов 2026. Подписка считается от скользящей квоты (~10× к API на €20 до ~20× на €250).
+  </div>
+</div>
+
+<!-- Summary Drawer -->
+<div id="summaryPop" class="glass"></div>
+
+<!-- Pinned Station / A↔B Card -->
+<div id="pinnedCard" class="glass"></div>
+
+<!-- Hover Floating Tooltip -->
+<div id="tooltip" class="glass"></div>
+
+<script>
+// 100% Real Data from transcript.jsonl (CET = UTC+1)
+// freelanceH = realistic Swift/macOS developer hours for equivalent feature
+const STATIONS = [
+  { id:"v0.1", br:"main", title:"Старт VolskiHub", date:"13.12 23:12", min:9.8, fresh:88628, cache:3227174, out:44889, tot:3360691, w:680679, apiUsd:1.361, nocacheUsd:7.17, freeH:5.0, kpi:"clean", tag:"Чистый старт · 4 билда", desc:"Создан Liquid Glass календарь (macOS + iOS) с нуля, EventKit и стеклянной иконкой.", files:["AppSettings.swift","CalendarMainView.swift","CalendarStore.swift","EventEditorView.swift","GlassTheme.swift","SettingsView.swift","VolskiHubMacApp.swift","VolskiHubApp.swift","VolskiHubWidgets.swift","project.yml"] },
+  { id:"v0.2", br:"main", title:"Прозрачность и 7 дней", date:"14.12 09:23", min:8.2, fresh:371637, cache:3375242, out:32427, tot:3779306, w:903723, apiUsd:1.807, nocacheUsd:7.88, freeH:2.5, kpi:"recache", tag:"⚡ Ре-кэш после паузы", desc:"Прозрачность ячеек 0–95%, сжатие по ширине, скользящая 7-дневная неделя и авто-высота панели.", files:["AppSettings.swift","CalendarMainView.swift","CalendarStore.swift","GlassTheme.swift","SettingsView.swift","VolskiHubMacApp.swift","VolskiHubWidgets.swift"] },
+  { id:"v0.3", br:"main", title:"Гармоничные палитры", date:"14.12 09:35", min:6.8, fresh:84032, cache:6776673, out:30846, tot:6891551, w:946775, apiUsd:1.894, nocacheUsd:14.09, freeH:2.0, kpi:"clean", tag:"Редизайн цвета", desc:"Сочетающиеся тройки цветов, единый цвет дней и событий, названия событий рядом с точками.", files:["AppSettings.swift","CalendarMainView.swift","SettingsView.swift","VolskiHubWidgets.swift"] },
+  { id:"v0.4", br:"main", title:"Фон без Dock + Трей", date:"14.12 09:48", min:3.5, fresh:53387, cache:3514146, out:18878, tot:3586411, w:518069, apiUsd:1.036, nocacheUsd:7.36, freeH:2.5, kpi:"clean", tag:"LSUIElement + MenuBar", desc:"Фоновая работа без иконки в Dock, просторные настройки и календарь по наведению в верхнем меню.", files:["AppSettings.swift","CalendarMainView.swift","EventEditorView.swift","SettingsView.swift","VolskiHubMacApp.swift","project.yml"] },
+  { id:"v0.5", br:"main", title:"Читаемый шрифт", date:"14.12 09:56", min:2.0, fresh:17900, cache:2300178, out:5260, tot:2323338, w:279477, apiUsd:0.559, nocacheUsd:4.70, freeH:0.5, kpi:"clean", tag:"★ Самый дешёвый релиз", desc:"Увеличен шрифт событий внутри ячеек (11pt) и добавлен ползунок регулировки размера.", files:["AppSettings.swift","CalendarMainView.swift","SettingsView.swift","VolskiHubWidgets.swift"] },
+  { id:"v0.6", br:"main", title:"Выпадающие списки", date:"14.12 10:00", min:3.1, fresh:32057, cache:2881934, out:15707, tot:2929698, w:414492, apiUsd:0.829, nocacheUsd:6.02, freeH:1.0, kpi:"clean", tag:"Компактные настройки", desc:"Палитры, ручной выбор цветов и список календарей Apple убраны в компактные выпадающие списки.", files:["AppSettings.swift","CalendarMainView.swift","SettingsView.swift"] },
+  { id:"v0.7", br:"main", title:"Графит + Превью", date:"14.12 10:07", min:2.2, fresh:21586, cache:2493700, out:7170, tot:2522456, w:313976, apiUsd:0.628, nocacheUsd:5.12, freeH:1.0, kpi:"clean", tag:"Тёмно-зелёный графит", desc:"Палитры «Хвоя и Графит» и всплывающее превью событий при наведении на ячейку месяца.", files:["AppSettings.swift","CalendarMainView.swift"] },
+  { id:"v0.8", br:"main", title:"4 языка + Превью", date:"14.12 11:36", min:6.7, fresh:134612, cache:2120664, out:37640, tot:2292916, w:572518, apiUsd:1.145, nocacheUsd:4.96, freeH:2.5, kpi:"clean", tag:"RU / DE / EN / BE", desc:"Локализация интерфейса на 4 языка (вкл. беларускую) и раскрытие событий в Неделе и Списке.", files:["Localization.swift","AppSettings.swift","CalendarMainView.swift","EventEditorView.swift","GlassTheme.swift","SettingsView.swift","VolskiHubMacApp.swift","project.yml"] },
+  { id:"v0.9", br:"main", title:"Голос + Apple UI", date:"14.12 11:45", min:5.5, fresh:72792, cache:2474076, out:34308, tot:2581176, w:526047, apiUsd:1.052, nocacheUsd:5.51, freeH:3.5, kpi:"clean", tag:"Диктовка событий", desc:"Раскрытие карточек на месте клика, редактор событий в стиле Apple и голосовой ввод на 4 языках.", files:["VoiceEventCapture.swift","EventEditorView.swift","CalendarMainView.swift","CalendarStore.swift","Localization.swift","VolskiHubMacApp.swift","project.yml"] },
+  { id:"v1.0", br:"main", title:"Адаптивный фон", date:"14.12 11:59", min:3.8, fresh:54891, cache:2654943, out:19572, tot:2729406, w:437817, apiUsd:0.876, nocacheUsd:5.65, freeH:3.0, kpi:"clean", tag:"ScreenCaptureKit", desc:"Автоподстройка календаря к светлому/тёмному фону + 8 тёмных и графитово-золотых палитр.", files:["BackdropContrastMonitor.swift","AppSettings.swift","CalendarMainView.swift","Localization.swift","SettingsView.swift","VolskiHubMacApp.swift","project.yml"] },
+  { id:"v1.1", br:"main", title:"Фикс поверх окон", date:"14.12 12:06", min:3.9, fresh:40613, cache:3042498, out:16887, tot:3099998, w:446184, apiUsd:0.892, nocacheUsd:6.37, freeH:1.5, kpi:"fix", tag:"↺ Итерация / фикс", desc:"Реакция адаптации поверх окон браузера и плееров + исправление конфликта цвета текста.", files:["BackdropContrastMonitor.swift","AppSettings.swift","CalendarMainView.swift","Localization.swift","SettingsView.swift","VolskiHubMacApp.swift"] },
+  { id:"v1.2", br:"main", title:"Карточка дня", date:"14.12 12:13", min:4.4, fresh:54729, cache:3754957, out:23979, tot:3833665, w:574098, apiUsd:1.148, nocacheUsd:7.91, freeH:2.5, kpi:"clean", tag:"DayDetailView + Glass", desc:"Адаптация только при конфликте (сохраняя прозрачность) + Карточка дня и все окна в цвете палитры.", files:["DayDetailView.swift","AppSettings.swift","CalendarMainView.swift","EventEditorView.swift","GlassTheme.swift","Localization.swift","SettingsView.swift","VolskiHubMacApp.swift","project.yml"] },
+  { id:"v1.3", br:"main", title:"Праздничные темы", date:"14.12 12:21", min:4.0, fresh:47612, cache:3672359, out:21880, tot:3741851, w:546127, apiUsd:1.092, nocacheUsd:7.70, freeH:2.5, kpi:"clean", tag:"HolidayTheme", desc:"Адаптация только шрифта без размытия + темы Рождество, Хэллоуин, Дзень Волі (25.03), Купалле и др.", files:["HolidayTheme.swift","AppSettings.swift","CalendarMainView.swift","DayDetailView.swift","EventEditorView.swift","Localization.swift","SettingsView.swift","project.yml"] },
+  { id:"v1.4", br:"main", title:"Плавный ресайз", date:"14.12 12:32", min:4.2, fresh:49798, cache:3781978, out:24546, tot:3856322, w:575271, apiUsd:1.151, nocacheUsd:7.96, freeH:1.5, kpi:"hub", tag:"◎ Пересадочный хаб", desc:"Нативный ресайз краёв/углов окна (9/15px) и векторные праздничные иконки. Отсюда ушли в iOS.", files:["HolidayTheme.swift","VolskiHubMacApp.swift"] },
+  { id:"iOS-1", br:"ios", title:"Установка на iPhone", date:"14.12 12:40", min:15.4, fresh:59356, cache:6863730, out:14127, tot:6937213, w:830491, apiUsd:1.661, nocacheUsd:14.02, freeH:1.5, kpi:"fix", tag:"⚠ Виджет непрозрачен", desc:"Билд подписан и установлен на iPhone 13 mini, но iOS WidgetKit навязал непрозрачную плашку.", files:["VolskiHubWidgets.swift","Info.plist"] },
+  { id:"iOS-2", br:"ios", title:"Фейк-обои iOS", date:"14.12 13:23", min:61.7, fresh:53149, cache:5313690, out:28787, tot:5395626, w:757240, apiUsd:1.514, nocacheUsd:11.08, freeH:3.0, kpi:"fix", tag:"↺ Обход лимитов iOS", desc:"Интерактивный виджет на AppIntents и вырезка скриншота обоев для иллюзии прозрачности.", files:["WallpaperBackgroundManager.swift","VolskiHubWidgets.swift","CalendarMainView.swift","SettingsView.swift","VolskiHubApp.swift","Localization.swift","project.yml"] },
+  { id:"iOS-3", br:"ios", title:"Фикс чёрного экрана", date:"14.12 14:29", min:12.4, fresh:31422, cache:4425232, out:11075, tot:4467729, w:540395, apiUsd:1.081, nocacheUsd:9.05, freeH:1.0, kpi:"fix", tag:"⚠ Лимит высоты iOS", desc:"Починен чёрный экран (даунскейл обоев под лимит 30МБ), но iOS не даёт тянуть виджет по высоте.", files:["WallpaperBackgroundManager.swift","VolskiHubWidgets.swift","Info.plist"] },
+  { id:"iOS-END", br:"ios", title:"Удаление с iPhone", date:"14.12 14:57", min:1.1, fresh:9292, cache:1636826, out:1179, tot:1647297, w:180048, apiUsd:0.360, nocacheUsd:3.31, freeH:0.2, kpi:"deadend", tag:"✕ Тупиковая ветка", desc:"Отказ от iOS-ветки. VolskiHub и AltStore удалены с iPhone, фокус возвращён на Mac.", files:[] },
+  { id:"Sync-1", br:"sync", title:"Битрикс24 CalDAV", date:"14.12 15:00", min:29.7, fresh:91092, cache:15312371, out:25184, tot:15428647, w:1773433, apiUsd:3.547, nocacheUsd:31.11, freeH:1.5, kpi:"diag", tag:"⚠ 36 шагов диагностики", desc:"Поиск событий Битрикс24 и настройка CalDAV / пароля приложения (без изменений кода).", files:[] },
+  { id:"v1.5", br:"main", title:"Свернуть в трей", date:"14.12 22:04", min:1.9, fresh:465125, cache:3149002, out:3378, tot:3617505, w:800293, apiUsd:1.601, nocacheUsd:7.27, freeH:0.5, kpi:"recache", tag:"⚡ Ре-кэш после 6.5 ч", desc:"Кнопка быстрого сворачивания календаря в верхний трей. Кэш остыл за паузу (+465K fresh).", files:["CalendarMainView.swift","Localization.swift","VolskiHubMacApp.swift"] },
+  { id:"v1.6", br:"main", title:"30fps Анимации", date:"15.12 10:22", min:5.4, fresh:502381, cache:3869846, out:32831, tot:4405058, w:1086351, apiUsd:2.173, nocacheUsd:9.14, freeH:4.0, kpi:"head", tag:"● Текущая (HEAD)", desc:"Живые 30fps Metal Canvas анимации за рамками календаря: бегущая Пагоня, БЧБ-флаг, снег, ёлка, Купалле.", files:["HolidayTheme.swift","CalendarMainView.swift","VolskiHubMacApp.swift"] }
+];
+
+const byId = Object.fromEntries(STATIONS.map(s => [s.id, s]));
+const TOTAL_API_USD = STATIONS.reduce((a, s) => a + s.apiUsd, 0); // ~$27.41
+const TOTAL_NOCACHE = STATIONS.reduce((a, s) => a + s.nocacheUsd, 0); // ~$183.4
+const TOTAL_FREE_H  = STATIONS.reduce((a, s) => a + s.freeH, 0); // ~43.2h
+const TOTAL_WEIGHTED = STATIONS.reduce((a, s) => a + s.w, 0);
+const USD_TO_EUR = 0.92;
+const FREELANCE_RATE = 65; // €/hour
+
+// Real 2026 official API rates ($ per 1M tokens: fresh input, cache read, output)
+const AI_MODELS = [
+  { id:"deepseek",   name:"DeepSeek V4.1",     short:"DeepSeek",   inP:0.30, cacheP:0.006, outP:1.20, tier:"budget",   note:"Самый дешёвый кэш (98% скидка)" },
+  { id:"flash",      name:"Gemini Flash",      short:"Flash",      inP:0.30, cacheP:0.03,  outP:2.50, tier:"budget",   note:"Быстрые правки в 6× дешевле Pro" },
+  { id:"sonnet",     name:"Claude Sonnet 5.5", short:"Sonnet 5.5", inP:2.00, cacheP:0.10,  outP:10.0, tier:"flagship", note:"Топ-кодинг + 95% скидка на кэш" },
+  { id:"gemini_pro", name:"Gemini Pro (база)", short:"Gemini Pro", inP:2.00, cacheP:0.20,  outP:12.0, tier:"flagship", note:"Класс модели в этой беседе" },
+  { id:"opus",       name:"Claude Opus 5.5",   short:"Opus 5.5",   inP:4.00, cacheP:0.20,  outP:20.0, tier:"premium",  note:"Максимум глубины анализа" },
+  { id:"gpt41",      name:"GPT-4.1 (OpenAI)",  short:"GPT-4.1",    inP:2.00, cacheP:0.50,  outP:8.00, tier:"flagship", note:"Дороже из-за кэша 0.25× (75%)" }
+];
+const modelById = Object.fromEntries(AI_MODELS.map(m => [m.id, m]));
+const EASY_IDS = new Set(["v0.5", "v0.6", "v0.7", "v1.5", "iOS-END"]);
+
+function modelCostUsd(st, modelId) {
+  const m = modelById[modelId] || modelById.gemini_pro;
+  return (st.fresh * m.inP + st.cache * m.cacheP + st.out * m.outP) / 1e6;
+}
+function totalModelCostUsd(modelId) {
+  return STATIONS.reduce((a, s) => a + modelCostUsd(s, modelId), 0);
+}
+
+// State
+let scaleMode = "cost"; // cost | tokens | time | even
+let subPrice = Number(localStorage.getItem("vm_subPrice") || 20); // €/month
+let altMode = localStorage.getItem("vm_altMode") || "gemini_pro"; // model id | freelance | nocache
+if (altMode === "api") altMode = "gemini_pro";
+let uiScale = Number(localStorage.getItem("vm_uiScale") || 1.2);
+let compareMode = false, compareA = null, compareB = null;
+let pinnedId = null;
+let customTheme = null;
+
+function applyUiScale() {
+  document.documentElement.style.setProperty("--ui-scale", uiScale.toFixed(2));
+  localStorage.setItem("vm_uiScale", uiScale.toFixed(2));
+  applyTransform();
+}
+
+// Camera (pan, zoom, rotate)
+var cam = { x: 100, y: 180, z: 1, rot: 0 };
+let mapBounds = { w: 1800, h: 460 };
+
+function fmtTok(n) { return n >= 1e6 ? (n/1e6).toFixed(2)+"M" : (n >= 1e3 ? (n/1e3).toFixed(1)+"K" : String(n)); }
+function fmtEur(n) { return n >= 100 ? "€" + Math.round(n) : "€" + n.toFixed(2); }
+function fmtUsd(n) { return "$" + n.toFixed(2); }
+
+// Real rolling-quota subscription economics:
+// Consumer AI subscriptions refresh quota every few hours/week, giving ~10x–20x API value over a month:
+//   €20  Pro   -> ~10× API value (~$217 API/mo)  -> whole calendar ≈ €2.52 (~12.6% of month)
+//   €100 Tier  -> ~15× API value (~$1,630 API/mo)-> whole calendar ≈ €1.68 (~1.7% of month)
+//   €250 Ultra -> ~20× API value (~$5,435 API/mo)-> whole calendar ≈ €1.26 (~0.5% of month)
+function tierLeverage(priceEur) {
+  const t = Math.max(0, Math.min(1, (Math.log(Math.max(priceEur, 10)) - Math.log(20)) / (Math.log(250) - Math.log(20))));
+  return 10 + t * 10; // 10x at €20 -> ~16.4x at €100 -> 20x at €250
+}
+function monthlyApiQuotaUsd() {
+  return (subPrice / USD_TO_EUR) * tierLeverage(subPrice);
+}
+function subShareEur(st) {
+  // Effective amortized € cost of this run at full quota utilization (DECREASES as tier grows!)
+  return (st.apiUsd * USD_TO_EUR) / tierLeverage(subPrice);
+}
+function quotaPct(apiUsd) {
+  return (apiUsd / monthlyApiQuotaUsd()) * 100;
+}
+function subProjectEur() {
+  return (TOTAL_API_USD * USD_TO_EUR) / tierLeverage(subPrice);
+}
+function altValueStr(st) {
+  if (modelById[altMode]) return fmtUsd(modelCostUsd(st, altMode)) + " " + modelById[altMode].short;
+  if (altMode === "freelance") return "~" + fmtEur(st.freeH * FREELANCE_RATE) + " фриланс";
+  return fmtUsd(st.nocacheUsd) + " без кэша";
+}
+function altTotalStr() {
+  if (modelById[altMode]) return fmtUsd(totalModelCostUsd(altMode)) + " " + modelById[altMode].short;
+  if (altMode === "freelance") return "~" + fmtEur(TOTAL_FREE_H * FREELANCE_RATE) + " фриланс";
+  return fmtUsd(TOTAL_NOCACHE) + " без кэша";
+}
+function slashCost(st) {
+  const pct = quotaPct(st.apiUsd);
+  const pctStr = pct >= 1 ? pct.toFixed(1) + "%" : pct.toFixed(2) + "%";
+  return `${fmtEur(subShareEur(st))} (${pctStr}) / ${altValueStr(st)}`;
+}
+function slashRange(list) {
+  const sumApi = list.reduce((a, s) => a + s.apiUsd, 0);
+  const sEur = list.reduce((a, s) => a + subShareEur(s), 0);
+  const pct = quotaPct(sumApi);
+  const pctStr = pct >= 1 ? pct.toFixed(1) + "%" : pct.toFixed(2) + "%";
+  let alt = "";
+  if (modelById[altMode]) alt = fmtUsd(list.reduce((a, s) => a + modelCostUsd(s, altMode), 0)) + " " + modelById[altMode].short;
+  else if (altMode === "freelance") alt = "~" + fmtEur(list.reduce((a, s) => a + s.freeH * FREELANCE_RATE, 0)) + " фриланс";
+  else alt = fmtUsd(list.reduce((a, s) => a + s.nocacheUsd, 0)) + " без кэша";
+  return `${fmtEur(sEur)} (${pctStr}) / ${alt}`;
+}
+
+function cheaperHintHtml(st) {
+  const pro = modelCostUsd(st, "gemini_pro");
+  const son = modelCostUsd(st, "sonnet");
+  const fl  = modelCostUsd(st, "flash");
+  const ds  = modelCostUsd(st, "deepseek");
+  const saveFl = Math.round((1 - fl / pro) * 100);
+  const saveDs = Math.round((1 - ds / pro) * 100);
+  const saveSon = Math.round((1 - son / pro) * 100);
+
+  if (EASY_IDS.has(st.id)) {
+    return `<div class="cheap-hint">
+      <strong style="color:var(--main-line);">💡 Можно было дешевле (простая задача):</strong><br/>
+      Gemini Flash <strong>${fmtUsd(fl)}</strong> (−${saveFl}%) · DeepSeek <strong>${fmtUsd(ds)}</strong> (−${saveDs}%)
+    </div>`;
+  }
+  if (st.br === "sync" || st.br === "ios") {
+    return `<div class="cheap-hint">
+      <strong style="color:var(--main-line);">💡 Дешевле за счёт кэша:</strong><br/>
+      DeepSeek <strong>${fmtUsd(ds)}</strong> (−${saveDs}%) · Flash <strong>${fmtUsd(fl)}</strong> (−${saveFl}%) · Sonnet <strong>${fmtUsd(son)}</strong> (−${saveSon}%)
+    </div>`;
+  }
+  return `<div class="cheap-hint">
+    <strong style="color:var(--main-line);">💡 Альтернативы API (сложный код):</strong><br/>
+    Флагман: Claude Sonnet <strong>${fmtUsd(son)}</strong> (−${saveSon}%) · Бюджет: Flash <strong>${fmtUsd(fl)}</strong> / DeepSeek <strong>${fmtUsd(ds)}</strong>
+  </div>`;
+}
+
+function brCol(br, id) {
+  if (id === "iOS-END") return "var(--danger)";
+  if (br === "main") return "var(--main-line)";
+  if (br === "ios") return "var(--ios-line)";
+  return "var(--sync-line)";
+}
+
+function segDist(s) {
+  if (scaleMode === "even") return 92;
+  if (scaleMode === "cost") return Math.round(62 + Math.min(s.w / 1800000, 1.05) * 185);
+  if (scaleMode === "tokens") return Math.round(62 + Math.min(s.tot / 15500000, 1.05) * 195);
+  return Math.round(64 + Math.sqrt(Math.max(s.min, 1.2)) * 24);
+}
+
+function computeLayout() {
+  const Y_SYNC = 90, Y_MAIN = 230, Y_IOS = 370;
+  const pos = {};
+  const main = STATIONS.filter(s => s.br === "main");
+  const ios  = STATIONS.filter(s => s.br === "ios");
+  let x = 90;
+  main.forEach((s, i) => { if (i > 0) x += segDist(s); pos[s.id] = { x, y: Y_MAIN }; });
+  const hub = pos["v1.4"];
+  let ix = hub.x + 60;
+  ios.forEach((s, i) => { ix += i === 0 ? Math.max(segDist(s) - 24, 72) : segDist(s); pos[s.id] = { x: ix, y: Y_IOS }; });
+  pos["Sync-1"] = { x: hub.x + 60 + Math.max(segDist(byId["Sync-1"]) - 12, 100), y: Y_SYNC };
+  const w = Math.max(...Object.values(pos).map(p => p.x)) + 140;
+  mapBounds = { w, h: 460 };
+  return { pos, w, h: 460, Y_SYNC, Y_MAIN, Y_IOS };
+}
+
+function compareSet() {
+  if (!compareMode || !compareA || !compareB) return new Set();
+  const a = STATIONS.findIndex(s => s.id === compareA);
+  const b = STATIONS.findIndex(s => s.id === compareB);
+  return new Set(STATIONS.slice(Math.min(a,b), Math.max(a,b) + 1).map(s => s.id));
+}
+
+function renderMap() {
+  const svg = document.getElementById("metroSvg");
+  const { pos, w, h, Y_SYNC, Y_MAIN, Y_IOS } = computeLayout();
+  svg.setAttribute("width", w);
+  svg.setAttribute("height", h);
+  svg.setAttribute("viewBox", `0 0 ${w} ${h}`);
+
+  const cSet = compareSet();
+  const main = STATIONS.filter(s => s.br === "main");
+  const ios  = STATIONS.filter(s => s.br === "ios");
+  const hub  = pos["v1.4"];
+  const parts = [];
+
+  // Helper to render hoverable segment (NO static text clutter!)
+  function addSegment(d, fromSt, toSt, color, dashed, inComp) {
+    const stroke = inComp ? "var(--accent)" : color;
+    const sw = inComp ? 8 : 6;
+    parts.push(`
+      <g class="seg-group" data-from="${fromSt.id}" data-to="${toSt.id}" style="color:${stroke};">
+        <path class="seg-vis" d="${d}" fill="none" stroke="${stroke}" stroke-width="${sw}"
+          ${dashed ? 'stroke-dasharray="10 7"' : ''} stroke-linecap="round"/>
+        <path class="seg-hit" d="${d}" fill="none" stroke="transparent" stroke-width="24" stroke-linecap="round"/>
+      </g>
+    `);
+  }
+
+  // 1. Main line segments
+  for (let i = 1; i < main.length; i++) {
+    const a = main[i - 1], b = main[i];
+    const p1 = pos[a.id], p2 = pos[b.id];
+    const d = `M ${p1.x} ${p1.y} L ${p2.x} ${p2.y}`;
+    const col = b.kpi === "fix" ? "var(--ios-line)" : "var(--main-line)";
+    addSegment(d, a, b, col, b.kpi === "fix", cSet.has(a.id) && cSet.has(b.id));
+    // Subtle tiny dot for recache pause
+    if (b.kpi === "recache") {
+      parts.push(`<circle cx="${(p1.x+p2.x)/2}" cy="${p1.y}" r="4" fill="var(--warn)" stroke="var(--bg)" stroke-width="1.5" pointer-events="none"/>`);
+    }
+  }
+
+  // 2. iOS branch segments (from v1.4 downward)
+  {
+    const ex = hub.x + 52;
+    const p0 = pos["iOS-1"];
+    const d0 = `M ${hub.x} ${hub.y} L ${hub.x + 16} ${hub.y + 16} L ${ex} ${Y_IOS - 20} Q ${ex + 12} ${Y_IOS} ${ex + 28} ${Y_IOS} L ${p0.x} ${p0.y}`;
+    addSegment(d0, byId["v1.4"], byId["iOS-1"], "var(--ios-line)", true, false);
+
+    for (let i = 1; i < ios.length; i++) {
+      const a = ios[i - 1], b = ios[i], p1 = pos[a.id], p2 = pos[b.id];
+      const d = `M ${p1.x} ${p1.y} L ${p2.x} ${p2.y}`;
+      addSegment(d, a, b, b.id === "iOS-END" ? "var(--danger)" : "var(--ios-line)", true, false);
+    }
+    const pEnd = pos["iOS-END"];
+    parts.push(`
+      <line x1="${pEnd.x+14}" y1="${pEnd.y}" x2="${pEnd.x+32}" y2="${pEnd.y}" stroke="var(--danger)" stroke-width="4.5" stroke-linecap="round"/>
+      <line x1="${pEnd.x+32}" y1="${pEnd.y-13}" x2="${pEnd.x+32}" y2="${pEnd.y+13}" stroke="var(--danger)" stroke-width="4.5" stroke-linecap="round"/>
+    `);
+  }
+
+  // 3. Sync / Bitrix24 branch (from v1.4 upward)
+  {
+    const ex = hub.x + 52;
+    const pS = pos["Sync-1"];
+    const dS = `M ${hub.x} ${hub.y} L ${hub.x + 16} ${hub.y - 16} L ${ex} ${Y_SYNC + 20} Q ${ex + 12} ${Y_SYNC} ${ex + 28} ${Y_SYNC} L ${pS.x} ${pS.y}`;
+    addSegment(dS, byId["v1.4"], byId["Sync-1"], "var(--sync-line)", true, false);
+  }
+
+  // 4. Stations (Minimalist: ONLY crisp version tag, counter-rotated to stay upright!)
+  STATIONS.forEach(s => {
+    const p = pos[s.id];
+    const col = brCol(s.br, s.id);
+    const isHub = s.id === "v1.4";
+    const isHead = s.id === "v1.6";
+    const isSel = (!compareMode && pinnedId === s.id) || (compareMode && (compareA === s.id || compareB === s.id));
+    const inComp = cSet.has(s.id);
+    const r = isHub ? 12 : (isHead ? 11 : 9);
+
+    const mIdx = main.findIndex(m => m.id === s.id);
+    const above = s.br === "main" ? (mIdx % 2 === 1 && !isHub) : (s.br === "sync");
+    const ly = above ? p.y - 29 : p.y + 35;
+
+    parts.push(`
+      <g class="st-group ${isSel ? 'selected' : ''}" data-id="${s.id}">
+        <circle cx="${p.x}" cy="${p.y}" r="26" fill="transparent"/>
+        <circle class="st-halo" cx="${p.x}" cy="${p.y}" r="${r+7}" fill="${inComp ? 'var(--accent)' : col}"/>
+        ${isHead ? `<circle class="head-pulse" cx="${p.x}" cy="${p.y}" r="${r+2}" fill="none" stroke="${col}" stroke-width="2.5"/>` : ''}
+        <g class="st-core">
+          ${isHub ? `<circle cx="${p.x}" cy="${p.y}" r="${r+4}" fill="var(--bg)" stroke="var(--text)" stroke-width="2.2"/>` : ''}
+          <circle cx="${p.x}" cy="${p.y}" r="${r}" fill="${isSel ? col : 'var(--surface-solid)'}" stroke="${inComp ? 'var(--accent)' : col}" stroke-width="4"/>
+          ${s.id === "iOS-END" ? `<path d="M ${p.x-3.5} ${p.y-3.5} L ${p.x+3.5} ${p.y+3.5} M ${p.x+3.5} ${p.y-3.5} L ${p.x-3.5} ${p.y+3.5}" stroke="${isSel ? 'var(--surface-solid)' : 'var(--danger)'}" stroke-width="2.2" stroke-linecap="round"/>` : ''}
+          ${isHead ? `<circle cx="${p.x}" cy="${p.y}" r="3.5" fill="${isSel ? 'var(--surface-solid)' : col}"/>` : ''}
+        </g>
+
+        ${compareMode && (compareA === s.id || compareB === s.id) ? `
+          <g class="st-label">
+            <rect x="${p.x-12}" y="${p.y-42}" width="24" height="20" rx="6" fill="var(--accent)"/>
+            <text x="${p.x}" y="${p.y-28}" text-anchor="middle" fill="var(--accent-fg)" font-size="13" font-weight="700">${compareA === s.id ? 'A' : 'B'}</text>
+          </g>
+        ` : ''}
+
+        <!-- Minimal single clean label (counter-rotates & stays legible when zoomed out!) -->
+        <text class="st-label mono" x="${p.x}" y="${ly}" text-anchor="middle"
+          fill="var(--text)" font-size="15" font-weight="${isHead || isHub || isSel ? '700' : '600'}">${s.id}</text>
+      </g>
+    `);
+  });
+
+  svg.innerHTML = parts.join("");
+  bindMapEvents();
+}
+
+// Tooltips
+const tip = document.getElementById("tooltip");
+
+function placeTip(x, y) {
+  const pad = 16;
+  const r = tip.getBoundingClientRect();
+  let lx = x + 18, ly = y - r.height - 16;
+  if (lx + r.width > window.innerWidth - pad) lx = Math.max(pad, x - r.width - 18);
+  if (ly < pad) ly = Math.min(window.innerHeight - r.height - pad, y + 22);
+  tip.style.left = lx + "px";
+  tip.style.top = ly + "px";
+}
+
+function showStationTip(s, x, y) {
+  const col = brCol(s.br, s.id);
+  tip.innerHTML = `
+    <div class="row" style="margin-bottom:6px;">
+      <div style="display:flex;align-items:center;gap:8px;">
+        <span class="badge mono" style="background:${col};color:#091017;">${s.id}</span>
+        <span class="muted" style="font-size:calc(12.5px * var(--ui-scale));">${s.date} · ${s.min.toFixed(1)} мин</span>
+      </div>
+    </div>
+    <div style="font-size:calc(16px * var(--ui-scale));font-weight:700;margin-bottom:5px;">${s.title}</div>
+    <div class="muted" style="font-size:calc(13.5px * var(--ui-scale));line-height:1.45;margin-bottom:10px;">${s.desc}</div>
+    <div style="padding:10px 12px;border-radius:11px;background:var(--border);margin-bottom:8px;">
+      <div class="title-sm" style="margin-bottom:4px;">Стоимость изменения</div>
+      <div class="mono" style="font-size:calc(14.5px * var(--ui-scale));font-weight:700;">${slashCost(s)}</div>
+      <div class="row mono muted" style="font-size:calc(12px * var(--ui-scale));margin-top:5px;">
+        <span>Новые: ${fmtTok(s.fresh)}</span>
+        <span>Кэш: ${fmtTok(s.cache)}</span>
+        <span>Код: ${fmtTok(s.out)}</span>
+      </div>
+    </div>
+    ${cheaperHintHtml(s)}
+    <div class="row muted" style="font-size:calc(12px * var(--ui-scale));margin-top:8px;">
+      <span>${s.tag}</span>
+      <span style="color:var(--accent);font-weight:600;">${compareMode ? 'Клик — A/B' : 'Клик — закрепить'}</span>
+    </div>
+  `;
+  tip.classList.add("visible");
+  placeTip(x, y);
+}
+
+function showSegmentTip(fromSt, toSt, x, y) {
+  const col = brCol(toSt.br, toSt.id);
+  tip.innerHTML = `
+    <div class="row" style="margin-bottom:6px;">
+      <span class="title-sm">Перегон</span>
+      <span class="mono" style="font-size:calc(13.5px * var(--ui-scale));font-weight:700;color:${col};">${fromSt.id} → ${toSt.id}</span>
+    </div>
+    <div style="font-size:calc(15.5px * var(--ui-scale));font-weight:700;margin-bottom:9px;">${toSt.title}</div>
+    <div style="padding:10px 12px;border-radius:11px;background:var(--border);">
+      <div class="title-sm" style="margin-bottom:4px;">Цена прогона</div>
+      <div class="mono" style="font-size:calc(15px * var(--ui-scale));font-weight:700;">${slashCost(toSt)}</div>
+      <div class="row mono muted" style="font-size:calc(12px * var(--ui-scale));margin-top:5px;">
+        <span>Всего: ${fmtTok(toSt.tot)}</span>
+        <span>Время: ${toSt.min.toFixed(1)} мин</span>
+      </div>
+    </div>
+    ${cheaperHintHtml(toSt)}
+  `;
+  tip.classList.add("visible");
+  placeTip(x, y);
+}
+
+function hideTip() { tip.classList.remove("visible"); }
+
+function bindMapEvents() {
+  document.querySelectorAll(".st-group").forEach(el => {
+    const id = el.getAttribute("data-id");
+    const st = byId[id];
+    el.addEventListener("mouseenter", e => showStationTip(st, e.clientX, e.clientY));
+    el.addEventListener("mousemove",  e => placeTip(e.clientX, e.clientY));
+    el.addEventListener("mouseleave", hideTip);
+    el.addEventListener("click", e => {
+      e.stopPropagation();
+      if (compareMode) {
+        if (!compareA || (compareA && compareB)) { compareA = id; compareB = null; }
+        else if (compareA === id) { compareA = null; }
+        else { compareB = id; }
+      } else {
+        pinnedId = pinnedId === id ? null : id;
+      }
+      renderMap();
+      renderPinned();
+    });
+  });
+
+  document.querySelectorAll(".seg-group").forEach(el => {
+    const f = byId[el.getAttribute("data-from")];
+    const t = byId[el.getAttribute("data-to")];
+    el.addEventListener("mouseenter", e => showSegmentTip(f, t, e.clientX, e.clientY));
+    el.addEventListener("mousemove",  e => placeTip(e.clientX, e.clientY));
+    el.addEventListener("mouseleave", hideTip);
+  });
+}
+
+// Pinned Card / A↔B Inspector
+function renderPinned() {
+  const card = document.getElementById("pinnedCard");
+  if (compareMode) {
+    card.classList.add("open");
+    if (!compareA || !compareB) {
+      card.innerHTML = `
+        <div class="row" style="margin-bottom:6px;">
+          <strong style="font-size:13.5px;">Сравнение отрезка A ↔ B</strong>
+          <button class="btn" id="closeComp" style="padding:2px 6px;">✕</button>
+        </div>
+        <div class="muted" style="font-size:12.5px;">
+          ${!compareA ? "Кликните первую станцию <b>A</b> на карте." : `Точка <b>A = ${compareA}</b>. Теперь кликните точку <b>B</b>.`}
+        </div>
+      `;
+      document.getElementById("closeComp").onclick = toggleCompare;
+      return;
+    }
+    const iA = STATIONS.findIndex(s => s.id === compareA);
+    const iB = STATIONS.findIndex(s => s.id === compareB);
+    const slice = STATIONS.slice(Math.min(iA, iB), Math.max(iA, iB) + 1);
+    const totTok = slice.reduce((a, s) => a + s.tot, 0);
+    const totMin = slice.reduce((a, s) => a + s.min, 0);
+    card.innerHTML = `
+      <div class="row" style="margin-bottom:8px;">
+        <span class="mono" style="font-weight:700;color:var(--accent);">${slice[0].id} → ${slice[slice.length-1].id} (${slice.length} ст.)</span>
+        <button class="btn" id="closeComp" style="padding:2px 6px;">✕</button>
+      </div>
+      <div style="padding:9px 11px;border-radius:10px;background:var(--border);margin-bottom:8px;">
+        <div class="title-sm" style="margin-bottom:3px;">Итого за отрезок</div>
+        <div class="mono" style="font-size:14px;font-weight:700;">${slashRange(slice)}</div>
+        <div class="row mono muted" style="font-size:11.5px;margin-top:4px;">
+          <span>Токены: ${fmtTok(totTok)}</span>
+          <span>Время: ${totMin.toFixed(0)} мин</span>
+        </div>
+      </div>
+      <div style="max-height:150px;overflow-y:auto;font-size:12px;line-height:1.45;" class="muted">
+        ${slice.map(s => `<div style="margin-bottom:4px;"><strong style="color:var(--text);">${s.id}</strong> ${s.title}</div>`).join("")}
+      </div>
+    `;
+    document.getElementById("closeComp").onclick = toggleCompare;
+    return;
+  }
+
+  if (!pinnedId) { card.classList.remove("open"); return; }
+  const s = byId[pinnedId];
+  const col = brCol(s.br, s.id);
+  card.classList.add("open");
+  card.innerHTML = `
+    <div class="row" style="margin-bottom:7px;">
+      <div style="display:flex;align-items:center;gap:8px;">
+        <span class="badge mono" style="background:${col};color:#091017;">${s.id}</span>
+        <strong style="font-size:calc(15.5px * var(--ui-scale));">${s.title}</strong>
+      </div>
+      <button class="btn" id="closePin" style="padding:2px 7px;">✕</button>
+    </div>
+    <div class="muted" style="font-size:calc(13.5px * var(--ui-scale));line-height:1.45;margin-bottom:10px;">${s.desc}</div>
+    <div style="padding:10px 12px;border-radius:11px;background:var(--border);margin-bottom:10px;">
+      <div class="title-sm" style="margin-bottom:4px;">Подписка / Альтернатива</div>
+      <div class="mono" style="font-size:calc(15px * var(--ui-scale));font-weight:700;">${slashCost(s)}</div>
+      <div class="row mono muted" style="font-size:calc(12px * var(--ui-scale));margin-top:5px;">
+        <span>Новые: ${fmtTok(s.fresh)}</span>
+        <span>Кэш: ${fmtTok(s.cache)}</span>
+        <span>Код: ${fmtTok(s.out)}</span>
+      </div>
+    </div>
+    ${cheaperHintHtml(s)}
+    <div style="margin-top:10px;">
+    ${s.files.length ? `
+      <div class="title-sm" style="margin-bottom:6px;">Файлы (${s.files.length})</div>
+      <div style="display:flex;flex-wrap:wrap;gap:5px;">
+        ${s.files.map(f => `<span class="file-chip">${f}</span>`).join("")}
+      </div>
+    ` : `<div class="muted" style="font-size:calc(12.5px * var(--ui-scale));">Код не менялся (${s.tag})</div>`}
+    </div>
+  `;
+  document.getElementById("closePin").onclick = () => { pinnedId = null; renderMap(); renderPinned(); };
+}
+
+// Summary & AI Models Comparison Popover
+function renderSummary() {
+  const el = document.getElementById("summaryPop");
+  const mainList = STATIONS.filter(s => s.br === "main");
+  const iosList  = STATIONS.filter(s => s.br === "ios");
+  const syncList = STATIONS.filter(s => s.br === "sync");
+  const totQuotaPct = quotaPct(TOTAL_API_USD).toFixed(1);
+  const lev = tierLeverage(subPrice).toFixed(1);
+
+  // Build ranked AI comparison rows (including user's subscription!)
+  const subUsdEq = subProjectEur() / USD_TO_EUR;
+  const rows = AI_MODELS.map(m => ({
+    id: m.id,
+    name: m.name,
+    usd: totalModelCostUsd(m.id),
+    note: m.note,
+    isSub: false,
+    color: m.tier === "budget" ? "var(--main-line)" : (m.id === "gemini_pro" ? "var(--accent)" : (m.id === "gpt41" ? "var(--danger)" : "var(--sync-line)"))
+  }));
+  rows.push({
+    id: "_sub",
+    name: `Твоя подписка (€${subPrice}/мес)`,
+    usd: subUsdEq,
+    displayCost: `${fmtEur(subProjectEur())} (~${totQuotaPct}%)`,
+    note: `Опт ~${lev}× за счёт скользящей квоты`,
+    isSub: true,
+    color: "var(--main-line)"
+  });
+  rows.sort((a, b) => a.usd - b.usd);
+  const maxUsd = Math.max(...rows.map(r => r.usd));
+
+  // Smart hybrid routing: Flash for easy/sync + Sonnet for heavy builds
+  const hybridUsd = STATIONS.reduce((a, s) => a + modelCostUsd(s, (EASY_IDS.has(s.id) || s.br !== "main") ? "flash" : "sonnet"), 0);
+
+  el.innerHTML = `
+    <div class="row" style="margin-bottom:10px;">
+      <strong style="font-size:calc(15.5px * var(--ui-scale));">Итоги и сравнение с другими ИИ</strong>
+      <button class="btn" id="closeSum" style="padding:2px 7px;">✕</button>
+    </div>
+
+    <div style="padding:10px 12px;border-radius:12px;background:var(--border);margin-bottom:11px;">
+      <div class="title-sm" style="margin-bottom:3px;">Весь календарь (89.4M токенов · 96.9% кэш)</div>
+      <div class="mono" style="font-size:calc(15.5px * var(--ui-scale));font-weight:700;">${fmtEur(subProjectEur())} (${totQuotaPct}%) / ${altTotalStr()}</div>
+      <div class="row mono muted" style="font-size:calc(12px * var(--ui-scale));margin-top:5px;">
+        <span>macOS: ${fmtUsd(mainList.reduce((a,s)=>a+s.apiUsd,0))}</span>
+        <span>iOS: ${fmtUsd(iosList.reduce((a,s)=>a+s.apiUsd,0))}</span>
+        <span>Битрикс: ${fmtUsd(syncList.reduce((a,s)=>a+s.apiUsd,0))}</span>
+      </div>
+    </div>
+
+    <div class="title-sm" style="margin-bottom:6px;">Сколько стоил бы этот же проект на других ИИ (клик — выбрать)</div>
+    <div style="display:flex;flex-direction:column;gap:3px;margin-bottom:10px;">
+      ${rows.map(r => {
+        const pctW = Math.max(4, (r.usd / maxUsd) * 100);
+        const isAct = !r.isSub && altMode === r.id;
+        return `
+          <div class="ai-row ${isAct ? 'active' : ''}" data-pick="${r.isSub ? '' : r.id}">
+            <div class="row" style="font-size:calc(12.5px * var(--ui-scale));">
+              <span><strong>${r.name}</strong></span>
+              <strong class="mono" style="color:${r.isSub ? 'var(--main-line)' : 'var(--text)'};">${r.displayCost || fmtUsd(r.usd)}</strong>
+            </div>
+            <div class="muted" style="font-size:calc(11px * var(--ui-scale));margin-top:1px;">${r.note}</div>
+            <div class="bar-track"><div class="bar-fill" style="width:${pctW}%;background:${r.color};"></div></div>
+          </div>
+        `;
+      }).join("")}
+    </div>
+
+    <div class="cheap-hint">
+      <strong style="color:var(--main-line);">💡 Умный микс (Flash на простых/диагностике + Sonnet на коде):</strong><br/>
+      Всего <strong class="mono">${fmtUsd(hybridUsd)}</strong> по API вместо ${fmtUsd(TOTAL_API_USD)} (экономия <strong>${Math.round((1 - hybridUsd / TOTAL_API_USD) * 100)}%</strong>). Но твоя подписка €${subPrice}/мес (<strong>${fmtEur(subProjectEur())}</strong>) всё равно выгоднее почти всех API!
+    </div>
+  `;
+  document.getElementById("closeSum").onclick = () => el.classList.remove("open");
+  el.querySelectorAll(".ai-row[data-pick]").forEach(row => {
+    const id = row.dataset.pick;
+    if (!id) return;
+    row.onclick = () => {
+      altMode = id;
+      localStorage.setItem("vm_altMode", altMode);
+      updatePricingHeader();
+    };
+  });
+}
+
+function renderAltButtons() {
+  const box = document.getElementById("altButtons");
+  const opts = [
+    ...AI_MODELS.map(m => ({ id: m.id, label: `${m.name}`, right: fmtUsd(totalModelCostUsd(m.id)) })),
+    { id: "freelance", label: "Фриланс Swift (€65/ч)", right: "~" + fmtEur(TOTAL_FREE_H * FREELANCE_RATE) },
+    { id: "nocache",   label: "Gemini Pro без кэша",   right: fmtUsd(TOTAL_NOCACHE) }
+  ];
+  box.innerHTML = opts.map(o => `
+    <button class="btn alt-opt ${altMode === o.id ? 'active' : ''}" data-alt="${o.id}" style="justify-content:space-between;width:100%;">
+      <span>${o.label}</span>
+      <span class="mono" style="opacity:0.85;">${o.right}</span>
+    </button>
+  `).join("");
+  box.querySelectorAll(".alt-opt").forEach(b => {
+    b.onclick = () => {
+      altMode = b.dataset.alt;
+      localStorage.setItem("vm_altMode", altMode);
+      updatePricingHeader();
+    };
+  });
+}
+
+function updatePricingHeader() {
+  const altLabel = modelById[altMode]
+    ? modelById[altMode].short
+    : (altMode === "freelance" ? "Фриланс" : "Без кэша");
+  document.getElementById("pricingBtn").textContent = `€${subPrice}/мес / ${altLabel} ▾`;
+  document.querySelectorAll(".sub-preset").forEach(b => b.classList.toggle("active", Number(b.dataset.sub) === subPrice));
+  document.getElementById("subInput").value = subPrice;
+  renderAltButtons();
+  renderSummary();
+  renderPinned();
+}
+
+// Camera Transform (Smooth Pan + Zoom + Rotate)
+const stage = document.getElementById("stage");
+const viewport = document.getElementById("viewport");
+
+function applyTransform() {
+  const cx = mapBounds.w / 2, cy = mapBounds.h / 2;
+  stage.style.transform = `translate(${cam.x}px, ${cam.y}px) scale(${cam.z}) translate(${cx}px, ${cy}px) rotate(${cam.rot}deg) translate(${-cx}px, ${-cy}px)`;
+  document.getElementById("zoomLabel").textContent = Math.round(cam.z * 100) + "%";
+  document.getElementById("rot90Btn").textContent = ((cam.rot % 360) + 360) % 360 + "°";
+  // Keep labels upright & compensate zoom-out so text never shrinks tiny!
+  const zoomComp = cam.z < 1 ? Math.min(1.55, 1 / Math.pow(cam.z, 0.55)) : 1;
+  const lblScale = (zoomComp * (uiScale / 1.15)).toFixed(3);
+  document.querySelectorAll(".st-label").forEach(el => {
+    el.style.transform = `rotate(${-cam.rot}deg) scale(${lblScale})`;
+  });
+}
+
+function fitToScreen() {
+  const vw = window.innerWidth, vh = window.innerHeight;
+  const rad = (cam.rot * Math.PI) / 180;
+  const bw = Math.abs(mapBounds.w * Math.cos(rad)) + Math.abs(mapBounds.h * Math.sin(rad));
+  const bh = Math.abs(mapBounds.w * Math.sin(rad)) + Math.abs(mapBounds.h * Math.cos(rad));
+  const z = Math.min((vw - 110) / bw, (vh - 150) / bh, 1.25);
+  cam.z = Math.max(0.28, z);
+  cam.x = (vw - mapBounds.w * cam.z) / 2;
+  cam.y = (vh - mapBounds.h * cam.z) / 2 + 8;
+  applyTransform();
+}
+
+function zoomAt(factor, clientX, clientY) {
+  const newZ = Math.min(2.6, Math.max(0.25, cam.z * factor));
+  const ratio = newZ / cam.z;
+  cam.x = clientX - (clientX - cam.x) * ratio;
+  cam.y = clientY - (clientY - cam.y) * ratio;
+  cam.z = newZ;
+  applyTransform();
+}
+
+// Pointer Drag Pan
+let dragging = false, lastX = 0, lastY = 0;
+viewport.addEventListener("mousedown", e => {
+  if (e.target.closest(".st-group") || e.target.closest(".seg-group")) return;
+  dragging = true; lastX = e.clientX; lastY = e.clientY;
+  viewport.classList.add("dragging");
+});
+window.addEventListener("mousemove", e => {
+  if (!dragging) return;
+  cam.x += e.clientX - lastX;
+  cam.y += e.clientY - lastY;
+  lastX = e.clientX; lastY = e.clientY;
+  applyTransform();
+});
+window.addEventListener("mouseup", () => { dragging = false; viewport.classList.remove("dragging"); });
+
+// Wheel / Trackpad Pinch-to-Zoom & Two-Finger Pan
+viewport.addEventListener("wheel", e => {
+  e.preventDefault();
+  if (e.ctrlKey || e.metaKey) {
+    // Trackpad pinch or Cmd+scroll = zoom
+    const factor = Math.exp(-e.deltaY * 0.008);
+    zoomAt(factor, e.clientX, e.clientY);
+  } else if (e.shiftKey) {
+    // Shift+scroll = smooth rotate
+    cam.rot = Math.round(cam.rot + e.deltaY * 0.15);
+    applyTransform();
+  } else {
+    // Natural two-finger pan on Mac trackpad!
+    cam.x -= e.deltaX;
+    cam.y -= e.deltaY;
+    applyTransform();
+  }
+}, { passive: false });
+
+// Safari/WKWebView native Mac trackpad gesture (pinch + rotate!)
+let gestureStartZ = 1, gestureStartRot = 0;
+viewport.addEventListener("gesturestart", e => {
+  e.preventDefault();
+  gestureStartZ = cam.z;
+  gestureStartRot = cam.rot;
+});
+viewport.addEventListener("gesturechange", e => {
+  e.preventDefault();
+  const targetZ = Math.min(2.6, Math.max(0.25, gestureStartZ * e.scale));
+  const ratio = targetZ / cam.z;
+  const cx = window.innerWidth / 2, cy = window.innerHeight / 2;
+  cam.x = cx - (cx - cam.x) * ratio;
+  cam.y = cy - (cy - cam.y) * ratio;
+  cam.z = targetZ;
+  cam.rot = Math.round(gestureStartRot + e.rotation);
+  applyTransform();
+});
+
+// UI Buttons
+document.querySelectorAll("[data-scale]").forEach(b => {
+  b.onclick = () => {
+    scaleMode = b.dataset.scale;
+    document.querySelectorAll("[data-scale]").forEach(x => x.classList.toggle("active", x === b));
+    renderMap();
+    fitToScreen();
+  };
+});
+
+function toggleCompare() {
+  compareMode = !compareMode; compareA = null; compareB = null;
+  document.getElementById("compareBtn").classList.toggle("active", compareMode);
+  renderMap(); renderPinned();
+}
+document.getElementById("compareBtn").onclick = toggleCompare;
+
+document.getElementById("pricingBtn").onclick = () => document.getElementById("pricingPop").classList.toggle("open");
+document.getElementById("closePricing").onclick = () => document.getElementById("pricingPop").classList.remove("open");
+document.getElementById("summaryBtn").onclick = () => { renderSummary(); document.getElementById("summaryPop").classList.toggle("open"); };
+
+document.querySelectorAll(".sub-preset").forEach(b => {
+  b.onclick = () => { subPrice = Number(b.dataset.sub); localStorage.setItem("vm_subPrice", subPrice); updatePricingHeader(); };
+});
+document.getElementById("subInput").addEventListener("input", e => {
+  const v = Math.max(1, Number(e.target.value) || 20);
+  subPrice = v; localStorage.setItem("vm_subPrice", subPrice); updatePricingHeader();
+});
+
+document.getElementById("fontDownBtn").onclick = () => { uiScale = Math.max(0.9, uiScale - 0.1); applyUiScale(); };
+document.getElementById("fontUpBtn").onclick   = () => { uiScale = Math.min(1.65, uiScale + 0.1); applyUiScale(); };
+document.getElementById("rotLeftBtn").onclick  = () => { cam.rot -= 15; applyTransform(); };
+document.getElementById("rotRightBtn").onclick = () => { cam.rot += 15; applyTransform(); };
+document.getElementById("rot90Btn").onclick    = () => { cam.rot = (cam.rot % 180 === 0) ? 90 : 0; fitToScreen(); };
+document.getElementById("zoomInBtn").onclick   = () => zoomAt(1.22, window.innerWidth/2, window.innerHeight/2);
+document.getElementById("zoomOutBtn").onclick  = () => zoomAt(0.82, window.innerWidth/2, window.innerHeight/2);
+document.getElementById("fitBtn").onclick      = () => { cam.rot = 0; fitToScreen(); };
+
+document.getElementById("themeBtn").onclick = () => {
+  const isDark = document.body.classList.contains("theme-dark") ||
+    (!document.body.classList.contains("theme-light") && window.matchMedia("(prefers-color-scheme: dark)").matches);
+  document.body.classList.toggle("theme-dark", !isDark);
+  document.body.classList.toggle("theme-light", isDark);
+};
+
+// Keyboard shortcuts
+window.addEventListener("keydown", e => {
+  if (e.target.tagName === "INPUT") return;
+  if (e.key === "=" || e.key === "+") zoomAt(1.2, window.innerWidth/2, window.innerHeight/2);
+  if (e.key === "-") zoomAt(0.83, window.innerWidth/2, window.innerHeight/2);
+  if (e.key === "0") { cam.rot = 0; fitToScreen(); }
+  if (e.key === "r" || e.key === "R" || e.key === "к") { cam.rot = (cam.rot + 90) % 360; fitToScreen(); }
+  if (e.key === "Escape") { pinnedId = null; document.getElementById("pricingPop").classList.remove("open"); document.getElementById("summaryPop").classList.remove("open"); renderMap(); renderPinned(); }
+});
+
+window.addEventListener("resize", fitToScreen);
+
+// Native macOS window dragging from top bar empty space or brand title
+function startNativeWindowDrag(e) {
+  if (e.button !== 0) return;
+  if (e.target.closest("button, input, select")) return;
+  if (window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.dragWindow) {
+    e.preventDefault();
+    e.stopPropagation();
+    window.webkit.messageHandlers.dragWindow.postMessage(1);
+  }
+}
+document.getElementById("topBar").addEventListener("mousedown", startNativeWindowDrag);
+document.getElementById("brandDrag").addEventListener("mousedown", startNativeWindowDrag);
+
+// Init
+renderMap();
+updatePricingHeader();
+fitToScreen();
+applyUiScale();
+</script>
+</body>
+</html>
