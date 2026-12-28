@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-<title>SB Route — Интерактивная карта версий VolskiHub</title>
+<title>SB Route — Интерактивная карта версий SmartHub</title>
 <style>
   :root {
     --ui-scale: 1.12;
@@ -455,7 +455,7 @@
   <div class="lg-pill hud-group">
     <span id="brandDrag" title="Потяните, чтобы переместить окно" style="display:inline-flex;align-items:center;gap:8px;padding:3px 10px 3px 8px;font-weight:700;font-size:calc(13.2px * var(--ui-scale));cursor:grab;">
       <span style="width:11px;height:11px;border-radius:50%;background:radial-gradient(circle at 35% 30%, #f5f7f6, var(--main-c1) 52%, var(--main-c2));box-shadow:0 2px 6px rgba(0,0,0,0.35);"></span>
-      VolskiHub
+      SmartHub
     </span>
 
     <!-- Apple Sliding Segmented Control -->
@@ -549,23 +549,23 @@ if (window.webkit && window.webkit.messageHandlers && window.webkit.messageHandl
   document.body.classList.add("mac-app");
 }
 
-// 100% Real Data from VolskiHub development transcript + Before/After story & human feature tags
+// 100% Real Data from SmartHub development transcript + Before/After story & human feature tags
 const STATIONS = [
-  { id:"v0.1", br:"main", short:"Старт проекта", title:"Старт VolskiHub", date:"13.12 23:12", min:9.8, fresh:88628, cache:3227174, out:44889, tot:3360691, w:680679, apiUsd:1.361, nocacheUsd:7.17, freeH:5.0, kpi:"clean", tag:"Собрано с 1-го раза",
+  { id:"v0.1", br:"main", short:"Старт проекта", title:"Старт SmartHub", date:"13.12 23:12", min:9.8, fresh:88628, cache:3227174, out:44889, tot:3360691, w:680679, apiUsd:1.361, nocacheUsd:7.17, freeH:5.0, kpi:"clean", tag:"Собрано с 1-го раза",
     before:"Идея заменить стандартный календарь на стеклянный", after:"Готовый рабочий прототип под macOS и iOS с EventKit", tags:["Liquid Glass","EventKit","macOS + iOS"],
-    desc:"Создан Liquid Glass календарь (macOS + iOS) с нуля, EventKit и стеклянной иконкой.", files:["AppSettings.swift","CalendarMainView.swift","CalendarStore.swift","EventEditorView.swift","GlassTheme.swift","SettingsView.swift","VolskiHubMacApp.swift","VolskiHubApp.swift","VolskiHubWidgets.swift","project.yml"] },
+    desc:"Создан Liquid Glass календарь (macOS + iOS) с нуля, EventKit и стеклянной иконкой.", files:["AppSettings.swift","CalendarMainView.swift","CalendarStore.swift","EventEditorView.swift","GlassTheme.swift","SettingsView.swift","SmartHubMacApp.swift","SmartHubApp.swift","SmartHubWidgets.swift","project.yml"] },
   { id:"v0.2", br:"main", short:"Прозрачность", title:"Прозрачность и 7 дней", date:"14.12 09:23", min:8.2, fresh:371637, cache:3375242, out:32427, tot:3779306, w:903723, apiUsd:1.807, nocacheUsd:7.88, freeH:2.5, kpi:"recache", tag:"Ре-кэш после паузы",
     before:"Ячейки были матовыми, окно не сжималось по ширине", after:"Честная прозрачность 0–95%, 7 дней от сегодня и авто-высота", tags:["Прозрачность 0–95%","7 дней","Авто-высота"],
-    desc:"Прозрачность ячеек 0–95%, сжатие по ширине, скользящая 7-дневная неделя и авто-высота панели.", files:["AppSettings.swift","CalendarMainView.swift","CalendarStore.swift","GlassTheme.swift","SettingsView.swift","VolskiHubMacApp.swift","VolskiHubWidgets.swift"] },
+    desc:"Прозрачность ячеек 0–95%, сжатие по ширине, скользящая 7-дневная неделя и авто-высота панели.", files:["AppSettings.swift","CalendarMainView.swift","CalendarStore.swift","GlassTheme.swift","SettingsView.swift","SmartHubMacApp.swift","SmartHubWidgets.swift"] },
   { id:"v0.3", br:"main", short:"Палитры цвета", title:"Гармоничные палитры", date:"14.12 09:35", min:6.8, fresh:84032, cache:6776673, out:30846, tot:6891551, w:946775, apiUsd:1.894, nocacheUsd:14.09, freeH:2.0, kpi:"clean", tag:"Редизайн цвета",
     before:"Случайные конфликтующие цвета, точки событий сливались", after:"Подобранные тройки цветов + названия событий рядом с точками", tags:["Тройки цветов","Подписи событий","Чистая сетка"],
-    desc:"Сочетающиеся тройки цветов, единый цвет дней и событий, названия событий рядом с точками.", files:["AppSettings.swift","CalendarMainView.swift","SettingsView.swift","VolskiHubWidgets.swift"] },
+    desc:"Сочетающиеся тройки цветов, единый цвет дней и событий, названия событий рядом с точками.", files:["AppSettings.swift","CalendarMainView.swift","SettingsView.swift","SmartHubWidgets.swift"] },
   { id:"v0.4", br:"main", short:"Трей без Dock", title:"Фон без Dock + Трей", date:"14.12 09:48", min:3.5, fresh:53387, cache:3514146, out:18878, tot:3586411, w:518069, apiUsd:1.036, nocacheUsd:7.36, freeH:2.5, kpi:"clean", tag:"Системная фича",
     before:"Приложение занимало Dock и имело тесное чёрное окно настроек", after:"Фоновая работа, стеклянные настройки и календарь в верхнем меню", tags:["Без Dock","Верхнее меню","Новые настройки"],
-    desc:"Фоновая работа без иконки в Dock, просторные настройки и календарь по наведению в верхнем меню.", files:["AppSettings.swift","CalendarMainView.swift","EventEditorView.swift","SettingsView.swift","VolskiHubMacApp.swift","project.yml"] },
+    desc:"Фоновая работа без иконки в Dock, просторные настройки и календарь по наведению в верхнем меню.", files:["AppSettings.swift","CalendarMainView.swift","EventEditorView.swift","SettingsView.swift","SmartHubMacApp.swift","project.yml"] },
   { id:"v0.5", br:"main", short:"Шрифт ячеек", title:"Читаемый шрифт", date:"14.12 09:56", min:2.0, fresh:17900, cache:2300178, out:5260, tot:2323338, w:279477, apiUsd:0.559, nocacheUsd:4.70, freeH:0.5, kpi:"clean", tag:"Самый дешёвый релиз",
     before:"Текст событий внутри ячеек был слишком мелким", after:"Чёткий шрифт 11pt + ползунок размера текста в настройках", tags:["Шрифт 11pt","Ползунок размера"],
-    desc:"Увеличен шрифт событий внутри ячеек (11pt) и добавлен ползунок регулировки размера.", files:["AppSettings.swift","CalendarMainView.swift","SettingsView.swift","VolskiHubWidgets.swift"] },
+    desc:"Увеличен шрифт событий внутри ячеек (11pt) и добавлен ползунок регулировки размера.", files:["AppSettings.swift","CalendarMainView.swift","SettingsView.swift","SmartHubWidgets.swift"] },
   { id:"v0.6", br:"main", short:"Меню-списки", title:"Выпадающие списки", date:"14.12 10:00", min:3.1, fresh:32057, cache:2881934, out:15707, tot:2929698, w:414492, apiUsd:0.829, nocacheUsd:6.02, freeH:1.0, kpi:"clean", tag:"Компактный UX",
     before:"Настройки цветов и календарей занимали слишком много места", after:"Палитры и галочки календарей Apple свёрнуты в выпадающие списки", tags:["Выпадающие списки","Фильтр календарей"],
     desc:"Палитры, ручной выбор цветов и список календарей Apple убраны в компактные выпадающие списки.", files:["AppSettings.swift","CalendarMainView.swift","SettingsView.swift"] },
@@ -574,46 +574,46 @@ const STATIONS = [
     desc:"Палитры «Хвоя и Графит» и всплывающее превью событий при наведении на ячейку месяца.", files:["AppSettings.swift","CalendarMainView.swift"] },
   { id:"v0.8", br:"main", short:"4 языка UI", title:"4 языка + Превью", date:"14.12 11:36", min:6.7, fresh:134612, cache:2120664, out:37640, tot:2292916, w:572518, apiUsd:1.145, nocacheUsd:4.96, freeH:2.5, kpi:"clean", tag:"Локализация",
     before:"Только один язык и превью работало лишь в «Месяце»", after:"Живое переключение RU / DE / EN / BE и превью в Неделе и Списке", tags:["RU · DE · EN · BE","Превью в Неделе","Превью в Списке"],
-    desc:"Локализация интерфейса на 4 языка (вкл. беларускую) и раскрытие событий в Неделе и Списке.", files:["Localization.swift","AppSettings.swift","CalendarMainView.swift","EventEditorView.swift","GlassTheme.swift","SettingsView.swift","VolskiHubMacApp.swift","project.yml"] },
+    desc:"Локализация интерфейса на 4 языка (вкл. беларускую) и раскрытие событий в Неделе и Списке.", files:["Localization.swift","AppSettings.swift","CalendarMainView.swift","EventEditorView.swift","GlassTheme.swift","SettingsView.swift","SmartHubMacApp.swift","project.yml"] },
   { id:"v0.9", br:"main", short:"Голос + Apple", title:"Голос + Apple UI", date:"14.12 11:45", min:5.5, fresh:72792, cache:2474076, out:34308, tot:2581176, w:526047, apiUsd:1.052, nocacheUsd:5.51, freeH:3.5, kpi:"clean", tag:"Голосовой ввод",
     before:"Чёрное окно «+», события вводились только вручную с клавиатуры", after:"Стеклянный редактор Apple, раскрытие на месте и диктовка голосом", tags:["Голосовой ввод","Редактор Apple","Раскрытие на месте"],
-    desc:"Раскрытие карточек на месте клика, редактор событий в стиле Apple и голосовой ввод на 4 языках.", files:["VoiceEventCapture.swift","EventEditorView.swift","CalendarMainView.swift","CalendarStore.swift","Localization.swift","VolskiHubMacApp.swift","project.yml"] },
+    desc:"Раскрытие карточек на месте клика, редактор событий в стиле Apple и голосовой ввод на 4 языках.", files:["VoiceEventCapture.swift","EventEditorView.swift","CalendarMainView.swift","CalendarStore.swift","Localization.swift","SmartHubMacApp.swift","project.yml"] },
   { id:"v1.0", br:"main", short:"Адапт. фон", title:"Адаптивный фон", date:"14.12 11:59", min:3.8, fresh:54891, cache:2654943, out:19572, tot:2729406, w:437817, apiUsd:0.876, nocacheUsd:5.65, freeH:3.0, kpi:"clean", tag:"Адаптация фона",
     before:"Светлый календарь терялся на светлых обоях", after:"Автозамер яркости фона под окном + 8 новых тёмных палитр", tags:["Адаптивный контраст","Графит и Золото","8 тёмных палитр"],
-    desc:"Автоподстройка календаря к светлому/тёмному фону + 8 тёмных и графитово-золотых палитр.", files:["BackdropContrastMonitor.swift","AppSettings.swift","CalendarMainView.swift","Localization.swift","SettingsView.swift","VolskiHubMacApp.swift","project.yml"] },
+    desc:"Автоподстройка календаря к светлому/тёмному фону + 8 тёмных и графитово-золотых палитр.", files:["BackdropContrastMonitor.swift","AppSettings.swift","CalendarMainView.swift","Localization.swift","SettingsView.swift","SmartHubMacApp.swift","project.yml"] },
   { id:"v1.1", br:"main", short:"Фикс окон", title:"Фикс поверх окон", date:"14.12 12:06", min:3.9, fresh:40613, cache:3042498, out:16887, tot:3099998, w:446184, apiUsd:0.892, nocacheUsd:6.37, freeH:1.5, kpi:"fix", tag:"Фикс",
     before:"Адаптация видела только обои и не реагировала на окна браузера", after:"Захват реального экрана под панелью + исправлен цвет текста", tags:["Поверх любых окон","Приоритет шрифта"],
-    desc:"Реакция адаптации поверх окон браузера и плееров + исправление конфликта цвета текста.", files:["BackdropContrastMonitor.swift","AppSettings.swift","CalendarMainView.swift","Localization.swift","SettingsView.swift","VolskiHubMacApp.swift"] },
+    desc:"Реакция адаптации поверх окон браузера и плееров + исправление конфликта цвета текста.", files:["BackdropContrastMonitor.swift","AppSettings.swift","CalendarMainView.swift","Localization.swift","SettingsView.swift","SmartHubMacApp.swift"] },
   { id:"v1.2", br:"main", short:"Карточка дня", title:"Карточка дня", date:"14.12 12:13", min:4.4, fresh:54729, cache:3754957, out:23979, tot:3833665, w:574098, apiUsd:1.148, nocacheUsd:7.91, freeH:2.5, kpi:"clean", tag:"Новый экран",
     before:"Адаптация замутняла календарь, не было подробной карточки дня", after:"Умная адаптация только при конфликте + Карточка дня в тоне палитры", tags:["Карточка дня","Стиль палитры","Без лишней мути"],
-    desc:"Адаптация только при конфликте (сохраняя прозрачность) + Карточка дня и все окна в цвете палитры.", files:["DayDetailView.swift","AppSettings.swift","CalendarMainView.swift","EventEditorView.swift","GlassTheme.swift","Localization.swift","SettingsView.swift","VolskiHubMacApp.swift","project.yml"] },
+    desc:"Адаптация только при конфликте (сохраняя прозрачность) + Карточка дня и все окна в цвете палитры.", files:["DayDetailView.swift","AppSettings.swift","CalendarMainView.swift","EventEditorView.swift","GlassTheme.swift","Localization.swift","SettingsView.swift","SmartHubMacApp.swift","project.yml"] },
   { id:"v1.3", br:"main", short:"Праздники", title:"Праздничные темы", date:"14.12 12:21", min:4.0, fresh:47612, cache:3672359, out:21880, tot:3741851, w:546127, apiUsd:1.092, nocacheUsd:7.70, freeH:2.5, kpi:"clean", tag:"Праздники",
     before:"Строгий повседневный вид без сезонного настроения", after:"Адаптация только шрифта + Рождество, Хэллоуин, Дзень Волі, Купалле", tags:["Дзень Волі 25.03","Купалле","Рождество · Хэллоуин"],
     desc:"Адаптация только шрифта без размытия + темы Рождество, Хэллоуин, Дзень Волі (25.03), Купалле и др.", files:["HolidayTheme.swift","AppSettings.swift","CalendarMainView.swift","DayDetailView.swift","EventEditorView.swift","Localization.swift","SettingsView.swift","project.yml"] },
   { id:"v1.4", br:"main", short:"Ресайз · Хаб", title:"Плавный ресайз (Хаб)", date:"14.12 12:32", min:4.2, fresh:49798, cache:3781978, out:24546, tot:3856322, w:575271, apiUsd:1.151, nocacheUsd:7.96, freeH:1.5, kpi:"hub", tag:"Точка ветвления",
     before:"Края окна плохо цеплялись мышкой при изменении размера", after:"Плавный захват краёв 9/15px + первые векторные украшения", tags:["Плавный ресайз","Векторный декор","Хаб веток"],
-    desc:"Нативный ресайз краёв/углов окна (9/15px) и праздничные иконки. Отсюда ветки разошлись на iOS и Битрикс24.", files:["HolidayTheme.swift","VolskiHubMacApp.swift"] },
+    desc:"Нативный ресайз краёв/углов окна (9/15px) и праздничные иконки. Отсюда ветки разошлись на iOS и Битрикс24.", files:["HolidayTheme.swift","SmartHubMacApp.swift"] },
   { id:"iOS-1", br:"ios", short:"iPhone 13 mini", title:"Установка на iPhone", date:"14.12 12:40", min:15.4, fresh:59356, cache:6863730, out:14127, tot:6937213, w:830491, apiUsd:1.661, nocacheUsd:14.02, freeH:1.5, kpi:"fix", tag:"Эксперимент iOS",
     before:"Календарь работал только на Mac", after:"Установлен на iPhone 13 mini, но виджет iOS оказался непрозрачным", tags:["iPhone 13 mini","Непрозрачный виджет"],
-    desc:"Билд подписан и установлен на iPhone 13 mini, но iOS WidgetKit навязал непрозрачную плашку.", files:["VolskiHubWidgets.swift","Info.plist"] },
+    desc:"Билд подписан и установлен на iPhone 13 mini, но iOS WidgetKit навязал непрозрачную плашку.", files:["SmartHubWidgets.swift","Info.plist"] },
   { id:"iOS-2", br:"ios", short:"Фейк-обои", title:"Фейк-обои iOS", date:"14.12 13:23", min:61.7, fresh:53149, cache:5313690, out:28787, tot:5395626, w:757240, apiUsd:1.514, nocacheUsd:11.08, freeH:3.0, kpi:"fix", tag:"Обход Apple iOS",
     before:"Виджет открывал приложение вместо работы на экране", after:"Интерактивные кнопки AppIntents + вырезка скриншота обоев под фон", tags:["AppIntents","Кроп обоев","Интерактив"],
-    desc:"Интерактивный виджет на AppIntents и вырезка скриншота обоев для иллюзии прозрачности.", files:["WallpaperBackgroundManager.swift","VolskiHubWidgets.swift","CalendarMainView.swift","SettingsView.swift","VolskiHubApp.swift","Localization.swift","project.yml"] },
+    desc:"Интерактивный виджет на AppIntents и вырезка скриншота обоев для иллюзии прозрачности.", files:["WallpaperBackgroundManager.swift","SmartHubWidgets.swift","CalendarMainView.swift","SettingsView.swift","SmartHubApp.swift","Localization.swift","project.yml"] },
   { id:"iOS-3", br:"ios", short:"Фикс экрана", title:"Фикс чёрного экрана", date:"14.12 14:29", min:12.4, fresh:31422, cache:4425232, out:11075, tot:4467729, w:540395, apiUsd:1.081, nocacheUsd:9.05, freeH:1.0, kpi:"fix", tag:"Лимит iOS",
     before:"Виджет показывал чёрный экран из-за тяжёлого скриншота", after:"Чёрный экран починен, но iOS запрещает тянуть виджет по высоте", tags:["Фикс памяти 30МБ","Запрет ресайза iOS"],
-    desc:"Починен чёрный экран (даунскейл обоев под лимит 30МБ), но iOS не даёт тянуть виджет по высоте.", files:["WallpaperBackgroundManager.swift","VolskiHubWidgets.swift","Info.plist"] },
+    desc:"Починен чёрный экран (даунскейл обоев под лимит 30МБ), но iOS не даёт тянуть виджет по высоте.", files:["WallpaperBackgroundManager.swift","SmartHubWidgets.swift","Info.plist"] },
   { id:"iOS-END", br:"ios", short:"Удалено iOS", title:"Удаление с iPhone", date:"14.12 14:57", min:1.1, fresh:9292, cache:1636826, out:1179, tot:1647297, w:180048, apiUsd:0.360, nocacheUsd:3.31, freeH:0.2, kpi:"deadend", tag:"Тупиковая ветка",
-    before:"Компромиссы iOS не давали нужного качества", after:"VolskiHub и AltStore удалены с iPhone, фокус вернули на Mac", tags:["Отказ от iOS","Возврат на Mac"],
-    desc:"Отказ от iOS-ветки. VolskiHub и AltStore удалены с iPhone, фокус возвращён на Mac.", files:[] },
+    before:"Компромиссы iOS не давали нужного качества", after:"SmartHub и AltStore удалены с iPhone, фокус вернули на Mac", tags:["Отказ от iOS","Возврат на Mac"],
+    desc:"Отказ от iOS-ветки. SmartHub и AltStore удалены с iPhone, фокус возвращён на Mac.", files:[] },
   { id:"Sync-1", br:"sync", short:"Битрикс24", title:"Битрикс24 CalDAV", date:"14.12 15:00", min:29.7, fresh:91092, cache:15312371, out:25184, tot:15428647, w:1773433, apiUsd:3.547, nocacheUsd:31.11, freeH:1.5, kpi:"diag", tag:"Диагностика",
     before:"События Битрикс24 были на iPhone, но не появлялись на Mac", after:"Разобрали синхронизацию CalDAV и пароли приложений без правки кода", tags:["Битрикс24","CalDAV","Без правки кода"],
     desc:"Поиск событий Битрикс24 и настройка CalDAV / пароля приложения (без изменений кода).", files:[] },
   { id:"v1.5", br:"main", short:"Кнопка в трей", title:"Свернуть в трей", date:"14.12 22:04", min:1.9, fresh:465125, cache:3149002, out:3378, tot:3617505, w:800293, apiUsd:1.601, nocacheUsd:7.27, freeH:0.5, kpi:"recache", tag:"Быстрый доступ",
     before:"Скрыть календарь с рабочего стола можно было только через меню", after:"Кнопка быстрого сворачивания в трей прямо на шапке календаря", tags:["Свернуть в 1 клик","Возврат на стол"],
-    desc:"Кнопка быстрого сворачивания календаря в верхний трей. Кэш остыл за паузу (+465K fresh).", files:["CalendarMainView.swift","Localization.swift","VolskiHubMacApp.swift"] },
+    desc:"Кнопка быстрого сворачивания календаря в верхний трей. Кэш остыл за паузу (+465K fresh).", files:["CalendarMainView.swift","Localization.swift","SmartHubMacApp.swift"] },
   { id:"v1.6", br:"main", short:"30fps Анимации", title:"30fps Анимации (Финал)", date:"15.12 10:22", min:5.4, fresh:502381, cache:3869846, out:32831, tot:4405058, w:1086351, apiUsd:2.173, nocacheUsd:9.14, freeH:4.0, kpi:"head", tag:"Актуальный релиз",
     before:"Маленькие статичные праздничные значки в углу", after:"Живые 30fps Metal-анимации за рамками окна: Пагоня, флаг, снег, Купалле", tags:["30fps Metal","Бегущая Пагоня","Снег и БЧБ-флаг"],
-    desc:"Живые 30fps Metal Canvas анимации за рамками календаря: бегущая Пагоня, БЧБ-флаг, снег, ёлка, Купалле.", files:["HolidayTheme.swift","CalendarMainView.swift","VolskiHubMacApp.swift"] }
+    desc:"Живые 30fps Metal Canvas анимации за рамками календаря: бегущая Пагоня, БЧБ-флаг, снег, ёлка, Купалле.", files:["HolidayTheme.swift","CalendarMainView.swift","SmartHubMacApp.swift"] }
 ];
 
 const byId = Object.fromEntries(STATIONS.map(s => [s.id, s]));
@@ -645,7 +645,7 @@ function totalModelCostUsd(modelId) {
 // Rich narrative data for the 4 Story Anchor Cards (Start, Finish, iOS Dead-End, Bitrix24 Sync)
 const ANCHORS = {
   start: {
-    id: "start", badge: "СТАРТ · 13 ДЕКАБРЯ", title: "Замысел VolskiHub", color: "var(--main-c1)",
+    id: "start", badge: "СТАРТ · 13 ДЕКАБРЯ", title: "Замысел SmartHub", color: "var(--main-c1)",
     sec1Label: "Что мы хотели сделать",
     sec1Text: "Лёгкий, полностью прозрачный календарь в стиле Apple Liquid Glass: чтобы на рабочем столе и экране iPhone 13 mini оставались только даты, точки и события без тяжёлой рамки, с плавным изменением размера и синхронизацией Apple Calendar.",
     sec2Label: "Стартовые требования",
@@ -654,7 +654,7 @@ const ANCHORS = {
     foot: "Точка отсчёта перед v0.1 · Клик — закрепить"
   },
   finish: {
-    id: "finish", badge: "ФИНАЛ · v1.6", title: "Готовый macOS-релиз VolskiHub", color: "var(--main-c1)",
+    id: "finish", badge: "ФИНАЛ · v1.6", title: "Готовый macOS-релиз SmartHub", color: "var(--main-c1)",
     sec1Label: "К чему мы пришли",
     sec1Text: "Полноценное нативное macOS-приложение на рабочем столе и в верхнем меню без иконки в Dock: 28 палитр, 4 языка (RU/DE/EN/BE), голосовой ввод событий, адаптация шрифта под любые окна, Карточка дня и 30fps Metal-анимации праздников (Пагоня и БЧБ-флаг, Купалле, снег, Хэллоуин).",
     sec2Label: "Итог основной ветки",
@@ -674,7 +674,7 @@ const ANCHORS = {
   sync_b24: {
     id: "sync_b24", badge: "ВЕТКА SYNC · БИТРИКС24", title: "Зачем уходили в Битрикс24", color: "#8c96b2",
     sec1Label: "Какую проблему решали",
-    sec1Text: "На iPhone в родном календаре были видны рабочие события из Битрикс24 (например, обучение на 17:00), а в нашем VolskiHub на Mac на те же даты было пусто.",
+    sec1Text: "На iPhone в родном календаре были видны рабочие события из Битрикс24 (например, обучение на 17:00), а в нашем SmartHub на Mac на те же даты было пусто.",
     sec2Label: "Что сделали на этой ветке",
     sec2Text: "Проверили синхронизацию Google и Apple Calendar, выяснили, что события идут из Битрикс24 отдельно от iCloud, и настроили подключение через CalDAV и пароль приложения. Код календаря при этом не менялся — все 36 шагов ушли на диагностику и браузерную настройку.",
     tags: ["CalDAV", "Битрикс24", "36 шагов диагностики", "Без правок кода"],
@@ -1022,7 +1022,7 @@ function renderMap() {
     // START Card (left of v0.1)
     const pStart = pos["v0.1"];
     parts.push(anchorCard(
-      "start", 34, Y_MAIN - 50, 184, 100, "СТАРТ · 13 ДЕК", "VolskiHub",
+      "start", 34, Y_MAIN - 50, 184, 100, "СТАРТ · 13 ДЕК", "SmartHub",
       "Начали делать прозрачный", "календарь для Mac и iPhone", m1,
       `<rect x="7" y="9" width="24" height="21" rx="4" fill="none" stroke="${m1}" stroke-width="1.8"/>
        <line x1="7" y1="15" x2="31" y2="15" stroke="${m1}" stroke-width="1.6"/>
